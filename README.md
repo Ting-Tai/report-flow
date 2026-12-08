@@ -38,10 +38,10 @@
 | 后端 | Spring Boot 3.5.0 + JDK 21 | |
 | Excel 读写 | **EasyExcel 4.0.3** | SAX 流式解析，10 万行不 OOM；POI 全量加载 5 万行就爆 |
 | 持久层 | MyBatis-Plus 3.5.12 | Spring Boot 3 专用 starter |
-| 数据库 | MySQL 8 | |
+| 数据库 | **SQLite 3** | 单文件、零安装，数据在 `%APPDATA%\ReportFlow\report_flow.db` |
 | 前端 | Vue 3 + Vite + Element Plus | （开发中） |
 | 图表 | ECharts 5 | （开发中） |
-| 部署 | jar + nssm + sakurafrp | Windows 笔记本 + 内网穿透 |
+| 部署 | **jpackage 打成 exe** | 内置裁剪 JRE，双击启动，数据不出本机 |
 
 ---
 
@@ -53,7 +53,9 @@ report-flow/
 │   ├── src/main/java/com/example/reportflow/
 │   │   ├── ReportFlowApplication.java
 │   │   └── controller/HealthController.java
-│   ├── src/main/resources/application.yml
+│   ├── src/main/resources/
+│   │   ├── application.yml
+│   │   └── schema.sql          # 三张表建表脚本（SQLite，启动自动执行）
 │   └── pom.xml
 ├── frontend/                   # Vue3 前端（待开发）
 └── README.md
@@ -63,51 +65,24 @@ report-flow/
 
 ## 快速开始
 
-### 1. 准备数据库
+### 1. 不用装数据库
 
-```sql
-CREATE DATABASE report_flow DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+SQLite 是嵌入式的，**不需要安装任何数据库服务**。首次启动时程序会：
 
-USE report_flow;
+1. 自动创建 `%APPDATA%\ReportFlow\` 目录
+2. 自动创建 `report_flow.db` 文件
+3. 自动执行 `backend/src/main/resources/schema.sql` 建三张表
 
-CREATE TABLE report_task (
-  id           BIGINT PRIMARY KEY AUTO_INCREMENT,
-  template_id  BIGINT       NULL COMMENT '使用的模板，空表示默认规则',
-  file_ids     VARCHAR(500) NULL COMMENT '上传文件 id，逗号分隔',
-  status       VARCHAR(20)  NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING/RUNNING/SUCCESS/FAILED',
-  progress     INT          NOT NULL DEFAULT 0 COMMENT '0-100',
-  total_rows   INT          NULL COMMENT '总行数',
-  error_rows   INT          NULL COMMENT '错误行数',
-  result_path  VARCHAR(500) NULL COMMENT '生成的结果文件路径',
-  error_msg    VARCHAR(1000) NULL COMMENT '失败原因',
-  created_at   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  finished_at  DATETIME     NULL,
-  KEY idx_status (status)
-) COMMENT '报表处理任务';
+建表脚本用 `CREATE TABLE IF NOT EXISTS`，重复启动不会覆盖数据。想重置就删掉 `report_flow.db`。
 
-CREATE TABLE report_template (
-  id            BIGINT PRIMARY KEY AUTO_INCREMENT,
-  name          VARCHAR(100) NOT NULL,
-  columns_json  TEXT         NULL COMMENT '列映射',
-  rules_json    TEXT         NULL COMMENT '校验规则',
-  summary_json  TEXT         NULL COMMENT '汇总规则',
-  created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-) COMMENT '规则模板';
+三张表：`report_task`（处理任务）、`report_template`（规则模板）、`report_file`（上传文件），定义见 [schema.sql](backend/src/main/resources/schema.sql)。
 
-CREATE TABLE report_file (
-  id            BIGINT PRIMARY KEY AUTO_INCREMENT,
-  original_name VARCHAR(255) NOT NULL COMMENT '原始文件名',
-  stored_path   VARCHAR(500) NOT NULL COMMENT '服务端存储路径',
-  size          BIGINT       NOT NULL DEFAULT 0,
-  sheet_count   INT          NULL,
-  uploaded_at   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP
-) COMMENT '上传文件';
-```
+### 2. 改配置（可选）
 
-### 2. 改配置
+`backend/src/main/resources/application.yml`：
 
-`backend/src/main/resources/application.yml` 里改数据库账号密码、文件目录。
+- `report.home`：数据根目录，默认 `%APPDATA%\ReportFlow`
+- `report.storage.upload-dir` / `output-dir`：上传与结果目录
 
 ### 3. 跑起来
 
@@ -134,7 +109,7 @@ mvn spring-boot:run
 - [ ] 多 sheet 导出
 - [ ] 上传 / 任务 / 结果接口
 - [ ] Vue3 前端
-- [ ] 部署与内网穿透
+- [ ] jpackage 打包 exe + 交付文档
 
 ---
 

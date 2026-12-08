@@ -8,11 +8,23 @@ spring:
     multipart:
       max-file-size: 20MB
       max-request-size: 60MB
+
+  # SQLite：数据文件就是 %APPDATA%\ReportFlow\report_flow.db 一个文件
+  # 备份 = 复制 ReportFlow 整个文件夹；换机器 = 拷贝过去
   datasource:
-    driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://127.0.0.1:3306/report_flow?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
-    username: root
-    password: root
+    driver-class-name: org.sqlite.JDBC
+    url: jdbc:sqlite:${report.home}/report_flow.db
+    hikari:
+      # 单连接串行最稳：SQLite 同一时刻只允许一个写，池子开大反而容易 database is locked
+      # 约束：事务只包数据库操作，绝不把「读文件 / 算数据 / 写 Excel」包进事务里
+      maximum-pool-size: 1
+      connection-init-sql: PRAGMA journal_mode=WAL
+
+  # 启动时自动建表（schema.sql 里全是 CREATE TABLE IF NOT EXISTS，重复执行无副作用）
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
 
 mybatis-plus:
   configuration:
@@ -22,11 +34,12 @@ mybatis-plus:
     db-config:
       id-type: auto
 
-# 上传文件与结果文件存放目录（部署时改这里即可，不用重新打包）
+# 本地数据根目录：数据库、上传文件、结果文件都在这里，不上传任何外部服务器
 report:
+  home: ${user.home}/AppData/Roaming/ReportFlow
   storage:
-    upload-dir: D:/report-files/upload
-    output-dir: D:/report-files/output
+    upload-dir: ${report.home}/upload
+    output-dir: ${report.home}/output
 
 logging:
   level:
