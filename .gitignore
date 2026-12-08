@@ -1,0 +1,46 @@
+# ---- Java / Maven ----
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+release.properties
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+dependency-reduced-pom.xml
+
+# ---- IntelliJ IDEA ----
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# ---- Eclipse / VS Code ----
+.classpath
+.project
+.settings/
+bin/
+.vscode/
+
+# ---- Node / Vue ----
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.local
+npm-debug.log*
+pnpm-debug.log*
+yarn-error.log*
+
+# ---- 运行产物 ----
+# 上传文件与生成的报表不要进版本库
+report-files/
+*.log
+logs/
+
+# ---- OS ----
+Thumbs.db
+Desktop.ini
+.DS_Store

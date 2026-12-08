@@ -1,0 +1,33 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: report-flow
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 60MB
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://127.0.0.1:3306/report_flow?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: root
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: auto
+
+# 上传文件与结果文件存放目录（部署时改这里即可，不用重新打包）
+report:
+  storage:
+    upload-dir: D:/report-files/upload
+    output-dir: D:/report-files/output
+
+logging:
+  level:
+    com.example.reportflow: debug
